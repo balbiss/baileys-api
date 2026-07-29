@@ -840,6 +840,71 @@ const connectionsController = new Elysia({
       },
     },
   )
+  .post(
+    "/:phoneNumber/resolve-lid",
+    async ({ params, body }) => {
+      const { phoneNumber } = params;
+      const { jids } = body;
+
+      const result = await baileys.resolveLid(phoneNumber, jids);
+      return { data: result ?? [] };
+    },
+    {
+      params: phoneNumberParams,
+      body: t.Object({
+        jids: t.Array(
+          t.String({
+            description: "Phone number formatted as jid",
+            pattern: "^\\d{5,15}@s.whatsapp.net$",
+            example: "551234567890@s.whatsapp.net",
+          }),
+          {
+            description:
+              "Array of phone-number JIDs to resolve to their LID (privacy) identity",
+            minItems: 1,
+            maxItems: 50,
+          },
+        ),
+      }),
+      detail: {
+        description:
+          "Resolve phone-number JIDs to their LID (WhatsApp privacy identity) JID, for recipients that have LID-based addressing enabled. Falls back to a live USYNC query against WhatsApp when the mapping isn't already cached/known locally, so it also works for numbers never messaged before. Numbers with no LID mapping (regular addressing) are simply absent from the result — keep using the phone-number JID for those. Use this BEFORE the first message to a new contact to avoid sending to a JID that WhatsApp accepts but never delivers to the recipient's device (silent delivery failure via the wrong addressing mode).",
+        responses: {
+          200: {
+            description: "LID resolution result",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    data: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          pn: {
+                            type: "string",
+                            description: "Original phone-number JID",
+                            example: "551234567890@s.whatsapp.net",
+                          },
+                          lid: {
+                            type: "string",
+                            description:
+                              "Resolved LID JID to use when sending messages to this contact",
+                            example: "12345678901234@lid",
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  )
   .get(
     "/:phoneNumber/business-profile",
     async ({ params, query }) => {

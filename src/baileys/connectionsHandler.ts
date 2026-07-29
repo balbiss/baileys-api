@@ -383,6 +383,10 @@ export class BaileysConnectionsHandler {
     return this.getConnection(phoneNumber).onWhatsApp(jids);
   }
 
+  resolveLid(phoneNumber: string, jids: string[]) {
+    return this.getConnection(phoneNumber).resolveLid(jids);
+  }
+
   getBusinessProfile(phoneNumber: string, jid: string) {
     return this.getConnection(phoneNumber).getBusinessProfile(jid);
   }
