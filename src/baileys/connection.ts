@@ -647,6 +647,19 @@ export class BaileysConnection {
     return this.safeSocket().onWhatsApp(...jids);
   }
 
+  // Resolves phone-number JIDs to their LID (WhatsApp privacy identity) JID,
+  // when the recipient has LID-based addressing enabled. Unlike
+  // resolveToPN/getPNForLID (LID → phone number, used to auto-subscribe
+  // presence), this is the missing reverse direction: phone number → LID.
+  // Falls back to a live USYNC query against WhatsApp when not already
+  // cached/known locally, so it works even for numbers we've never
+  // messaged before. Entries with no LID mapping are simply absent from
+  // the result — the caller should keep using the phone-number JID for
+  // those.
+  resolveLid(jids: string[]) {
+    return this.safeSocket().signalRepository.lidMapping.getLIDsForPNs(jids);
+  }
+
   getBusinessProfile(jid: string) {
     return this.safeSocket().getBusinessProfile(jid);
   }
